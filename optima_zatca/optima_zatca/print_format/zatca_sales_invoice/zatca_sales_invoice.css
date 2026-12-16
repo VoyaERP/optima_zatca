@@ -551,9 +551,20 @@ table, tbody, thead, tfoot, tr, th, td {
 .optima-brand-identity { width:72%; background:#49372f; color:white; padding:12px 24px !important; border-bottom:5px solid #d74b19 !important; }
 .optima-brand-identity div[dir=rtl] { text-align:left; font-size:14px; }
 .optima-brand-logo { width:20%; background:white; text-align:center; }
-.optima-brand-logo img { max-width:100%; max-height:65px; }
 .optima-brand-end { width:8%; background:#49372f; border-bottom:5px solid #d74b19 !important; }
 .optima-brand-footer { margin:12px 0 0; background:#49372f; color:white; border-top:3px solid #d74b19; }
 .optima-brand-footer td { padding:10px 16px !important; font-size:10px; }
 .optima-brand-footer-accent { width:18%; background:#d74b19; }
 .optima-configured-letterhead img { max-width:100%; height:auto; }
+.optima-configured-letterhead-header img {
+    width: auto !important;
+    height: auto !important;
+    max-width: 200px !important;
+    max-height: 52px !important;
+}
+.optima-brand-logo img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 52px;
+}

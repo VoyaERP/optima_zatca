@@ -113,6 +113,15 @@ def _base_sales_invoice_fields():
     ]
 
 
+def sales_invoice_payment_qr_fields():
+    return [
+        {"fieldname": "optima_zatca_qr_column", "fieldtype": "Column Break",
+         "insert_after": "advances"},
+        {"fieldname": "optima_zatca_qr_preview", "fieldtype": "HTML", "label": "KSA E-Invoicing QR",
+         "insert_after": "optima_zatca_qr_column"},
+    ]
+
+
 def _prepayment_sales_invoice_fields():
     """Prepayment-cycle fields on Sales Invoice (tab, tables, totals, percentages).
 
@@ -207,7 +216,11 @@ def get_custom_fields():
              "insert_after": "branch", "options": "Commercial Register",
              "description": "this field should contain the 10-digit"},
         ],
-        "Sales Invoice": _base_sales_invoice_fields() + _prepayment_sales_invoice_fields(),
+        "Sales Invoice": (
+            _base_sales_invoice_fields()
+            + _prepayment_sales_invoice_fields()
+            + sales_invoice_payment_qr_fields()
+        ),
         "Sales Invoice Item": selling_child,
         "Quotation Item": selling_child,
         "Sales Order Item": selling_child,

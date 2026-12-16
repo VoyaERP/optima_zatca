@@ -58,7 +58,7 @@ Add to your Print Format:
 
             <div class="print-format-container">
 {% if letter_head and not no_letterhead %}
-<div class="optima-configured-letterhead">{{ letter_head }}</div>
+<div class="optima-configured-letterhead optima-configured-letterhead-header">{{ letter_head }}</div>
 {% else %}
 <table class="optima-brand-header"><tr>
 <td class="optima-brand-identity"><div dir="rtl">{{ ctx.company.company_name_in_arabic or '' | e }}</div><strong>{{ ctx.company.company_name | e }}</strong><div>C.R. {{ (ctx.company.custom_commercial_register or ctx.company.registration_number or '') | e }}</div></td>
@@ -433,8 +433,8 @@ Add to your Print Format:
                         {# ==================== AMOUNT IN WORDS ==================== #}
                         <tr>
                             <td>
-                                <div class="amount-in-words">
-                                    {{ frappe.utils.money_in_words(doc.base_grand_total) or doc.in_words }}
+                                <div class="amount-in-words" lang="ar" dir="rtl">
+                                    {{ ctx.arabic_amount_in_words | e }}
                                 </div>
                             </td>
                         </tr>

@@ -27,19 +27,17 @@ const ADJUSTMENT_TYPES = optima_zatca.sales_invoice.prepayment.ADJUSTMENT_TYPES;
 
 frappe.ui.form.on("Sales Invoice", {
     async refresh(frm) {
-        // Render the stored QR in Payments without changing invoice data.
         frm.toggle_display("ksa_einv_qr", false);
-        const section = frm.fields_dict.advances_section;
-        if (section && section.wrapper) {
-            const wrapper = $(section.wrapper);
-            wrapper.find(".optima-invoice-qr").remove();
-            const qr = frm.doc.ksa_einv2_qr || frm.doc.ksa_einv_qr;
-            if (qr && /^\/(?:private\/)?files\//.test(qr)) {
-                const panel = $("<div>").addClass("optima-invoice-qr").css({padding: "16px 0"});
-                $("<div>").text(__("KSA E-Invoicing QR")).appendTo(panel);
+        const qr = frm.doc.ksa_einv2_qr || frm.doc.ksa_einv_qr;
+        const preview = frm.fields_dict.optima_zatca_qr_preview;
+        if (preview) {
+            const hasQR = Boolean(qr && /^\/(?:private\/)?files\//.test(qr));
+            frm.toggle_display("optima_zatca_qr_preview", hasQR);
+            const wrapper = $(preview.wrapper).empty();
+            if (hasQR) {
+                $("<div>").text(__("KSA E-Invoicing QR")).appendTo(wrapper);
                 $("<img>").attr({src: qr, alt: __("ZATCA QR Code")})
-                    .css({width: "160px", height: "160px", objectFit: "contain"}).appendTo(panel);
-                wrapper.append(panel);
+                    .css({width: "160px", maxWidth: "100%", height: "auto"}).appendTo(wrapper);
             }
         }
         if (frm.doc.docstatus === 1 && frm.perm && frm.perm.some(p => p.print)) {
