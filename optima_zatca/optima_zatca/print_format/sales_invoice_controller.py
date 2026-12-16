@@ -1,5 +1,6 @@
 # optima_zatca/optima_zatca/print_format/sales_invoice_controller.py
 
+import re
 from decimal import Decimal, ROUND_HALF_UP
 
 import frappe
@@ -27,8 +28,8 @@ def get_invoice_types() -> dict:
     return {
         (True, False): {"en": _("Tax Invoice"), "ar": "فاتورة ضريبية"},
         (True, True): {"en": _("Credit Note"), "ar": "اشعار دائن مرتجع"},
-        (False, False): {"en": _("Simplified Tax Invoice"), "ar": "فاتورة ضريبية مبسطة"},
-        (False, True): {"en": _("Simplified Credit Note"), "ar": "فاتورة مرتجع مبسطة"},
+        (False, False): {"en": _("Simplified Tax Invoice"), "ar": "فاتورة ضريبية"},
+        (False, True): {"en": _("Simplified Credit Note"), "ar": "فاتورة مرتجع"},
     }
 
 
@@ -349,6 +350,18 @@ def get_arabic_amount_in_words(doc):
         words = words.replace("إحدى هللة", "هللة واحدة").replace("اثنتان هللتان", "هللتان")
         if not magnitude:
             words = "صفر ريال"
+
+        saudi_riyals = {
+            "ريال": "ريال سعودي",
+            "ريالاً": "ريالًا سعوديًا",
+            "ريالان": "ريالان سعوديان",
+            "ريالات": "ريالات سعودية",
+        }
+        words = re.sub(
+            r"\b(?:ريالاً|ريالان|ريالات|ريال)(?=\s|$)",
+            lambda match: saudi_riyals[match[0]],
+            words,
+        )
     else:
         whole = int(magnitude)
         currency = _(doc.currency, lang="ar", context="Currency")

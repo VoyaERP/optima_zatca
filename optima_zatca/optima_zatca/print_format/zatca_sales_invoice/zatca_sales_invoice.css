@@ -546,15 +546,72 @@ table, tbody, thead, tfoot, tr, th, td {
 .items-row { page-break-inside: avoid; }
 
 /* Letterhead geometry, shared across companies; no embedded customer data. */
-.optima-brand-header, .optima-brand-footer { width:100%; border-collapse:collapse; table-layout:fixed; margin:0 0 12px; }
-.optima-brand-header td, .optima-brand-footer td { border:0 !important; vertical-align:middle; }
+.optima-brand-header { width:100%; border-collapse:collapse; table-layout:fixed; margin:0 0 12px; }
+.optima-brand-header td { border:0 !important; vertical-align:middle; }
 .optima-brand-identity { width:72%; background:#49372f; color:white; padding:12px 24px !important; border-bottom:5px solid #d74b19 !important; }
 .optima-brand-identity div[dir=rtl] { text-align:left; font-size:14px; }
 .optima-brand-logo { width:20%; background:white; text-align:center; }
 .optima-brand-end { width:8%; background:#49372f; border-bottom:5px solid #d74b19 !important; }
-.optima-brand-footer { margin:12px 0 0; background:#49372f; color:white; border-top:3px solid #d74b19; }
-.optima-brand-footer td { padding:10px 16px !important; font-size:10px; }
-.optima-brand-footer-accent { width:18%; background:#d74b19; }
+.print-format-container .amount-in-words[dir="rtl"] {
+    text-align: center !important;
+}
+.optima-brand-footer {
+    position: relative;
+    overflow: hidden;
+    margin: 12px 0 0;
+    min-height: 52px;
+    color: #fff;
+    background: #49372f;
+    border-top: 4px solid #ded8d5;
+    page-break-inside: avoid;
+}
+.optima-footer-content {
+    position: relative;
+    z-index: 1;
+    direction: ltr;
+    text-align: left;
+    padding: 7px 22% 7px 7%;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.optima-footer-contact {
+    display: inline-block;
+    margin-right: 10px;
+}
+.optima-footer-icon {
+    display: inline-block;
+    margin-right: 4px;
+    color: #f06730;
+    font-family: "DejaVu Sans", sans-serif !important;
+}
+.optima-footer-art {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 25%;
+    height: 100%;
+}
+.optima-footer-art span {
+    position: absolute;
+    background: #d74b19;
+    width: 116px;
+    height: 38px;
+    bottom: -28px;
+    right: 35px;
+    transform: rotate(34deg);
+}
+.optima-footer-art span:nth-child(2) {
+    right: -35px;
+    bottom: 11px;
+    height: 18px;
+}
+.optima-footer-art span:nth-child(3) {
+    right: -29px;
+    bottom: 25px;
+    height: 14px;
+    border: 1px solid #a76140;
+    background: transparent;
+}
 .optima-configured-letterhead img { max-width:100%; height:auto; }
 .optima-configured-letterhead-header img {
     width: auto !important;

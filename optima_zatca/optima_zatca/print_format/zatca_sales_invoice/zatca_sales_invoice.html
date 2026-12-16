@@ -121,14 +121,7 @@ Add to your Print Format:
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td class="label-cell label-cell--name">Name:</td>
-                                                        <td class="text-center" colspan="2">{{ ctx.company.company_name }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="2" class="text-right">{{ ctx.company.company_name_in_arabic }}</td>
-                                                        <td class="label-cell text-right" dir="rtl">الإسم:</td>
-                                                    </tr>
+                                                    {{ bilingual_row('Name:', (ctx.company.company_name_in_arabic or ctx.company.company_name) | e, 'الاسم:') }}
 
                                                     {{ address_section(ctx.seller_address, is_seller=true) }}
 
@@ -150,14 +143,7 @@ Add to your Print Format:
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr>
-                                                        <td class="label-cell label-cell--name">Name:</td>
-                                                        <td class="text-center" colspan="2">{{ doc.customer }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="2" class="text-right">{{ doc.customer_name or doc.customer }}</td>
-                                                        <td class="label-cell text-right" dir="rtl">الإسم:</td>
-                                                    </tr>
+                                                    {{ bilingual_row('Name:', (doc.customer_name or doc.customer) | e, 'الاسم:') }}
 
                                                     {{ address_section(ctx.customer_address) }}
 
@@ -458,11 +444,30 @@ Add to your Print Format:
                 </table>
             </div>
 
-            {% if footer and not no_letterhead %}
-<div class="optima-configured-letterhead">{{ footer }}</div>
-{% else %}
-<table class="optima-brand-footer"><tr><td>
-{{ (ctx.seller_address.phone or '') | e }}{% if ctx.seller_address.email_id %} &nbsp; | &nbsp; {{ ctx.seller_address.email_id | e }}{% endif %}
-<div>{{ (ctx.seller_address.custom_street_name or ctx.seller_address.address_line1 or '') | e }} &nbsp; {{ (ctx.seller_address.city or '') | e }} &nbsp; {{ (ctx.seller_address.pincode or '') | e }}</div>
-</td><td class="optima-brand-footer-accent">&nbsp;</td></tr></table>
-{% endif %}
+            {% set seller = ctx.seller_address %}
+            {% set main_phone = seller.phone or ctx.company.phone_no %}
+            {% set other_phone = seller.mobile_no or ctx.company.phone_no %}
+            {% set email = seller.email_id or ctx.company.email %}
+            {% set district = seller.custom_district or seller.district %}
+            {% set street = seller.custom_street_name or seller.address_line1 %}
+            <div class="optima-brand-footer">
+                <div class="optima-footer-art" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="optima-footer-content">
+                    {% if main_phone or other_phone or email %}
+                    <div>
+                        {% if main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ main_phone | e }}</span>{% endif %}
+                        {% if other_phone and other_phone != main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ other_phone | e }}</span>{% endif %}
+                        {% if email %}<span class="optima-footer-contact"><span class="optima-footer-icon">✉</span>{{ email | e }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if seller.city or seller.building_no or district or street or seller.pincode %}
+                    <div class="optima-footer-contact">
+                        <span class="optima-footer-icon">●</span><span dir="rtl">
+                        {{ [seller.city, seller.building_no, district, street, ('الرمز البريدي ' ~ seller.pincode) if seller.pincode else none] | select | join(' – ') | e }}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
