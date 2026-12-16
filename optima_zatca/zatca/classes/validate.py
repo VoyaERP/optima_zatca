@@ -80,7 +80,7 @@ class ZatcaInvoiceValidate :
             global tax_category
 
             tax_category = item.get("tax_category")
-            if item.get("tax_cateogry") in ["",None] :
+            if item.get("tax_category") in ["",None] :
                 tax_category = frappe.db.get_value("Item Tax Template" , item.get("item_tax_template") , "tax_category")
                 
                 if not tax_category :

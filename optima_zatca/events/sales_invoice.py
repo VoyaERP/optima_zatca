@@ -47,15 +47,14 @@ def sales_invoice_on_trash(doc, event):
 
 
 def sales_invoice_on_submit(doc, event):
+    if get_region(doc.company) != SAUDI_REGION:
+        return
     phase = frappe.db.get_single_value("Zatca Main Settings", "phase")
     action = _decide_submit_action(doc, phase)
     if action == SUBMIT_ACTION_SKIP:
         return
     if action == SUBMIT_ACTION_BLOCK:
         frappe.throw(_("Invoice Not Reported Yet"), title=_("Zatca Error"))
-
-    if get_region(doc.company) != SAUDI_REGION:
-        return
 
     # QR already attached (e.g. a re-submit) — don't regenerate.
     if doc.ksa_einv_qr and frappe.db.exists("File", {"file_url": doc.ksa_einv_qr}):
@@ -106,11 +105,9 @@ def _decide_delete_blocked(doc, enable_delete_invoice):
 def _decide_submit_action(doc, phase):
     if phase == PHASE_ONE:
         return SUBMIT_ACTION_GENERATE
-    if doc.get("sent_to_zatca") == 1:
+    if doc.get("sent_to_zatca") == 1 and doc.get("clearance_or_reporting") in CLEARED_OR_REPORTED:
         return SUBMIT_ACTION_SKIP
-    if doc.get("clearance_or_reporting") not in CLEARED_OR_REPORTED:
-        return SUBMIT_ACTION_BLOCK
-    return SUBMIT_ACTION_GENERATE
+    return SUBMIT_ACTION_BLOCK
 
 
 # ====================================================================================================
@@ -146,7 +143,7 @@ def _posting_timestamp(doc):
 
 def _sum_vat_amount(doc):
     """Total VAT across the invoice's tax rows whose account is a company VAT
-    account, rejecting a duplicated rate (which would double-count the tax)."""
+    account, rejecting a duplicated account rather than a shared rate."""
     accounts_type_tax = frappe.get_list(
         "Item Tax Template",
         {"company": doc.company, "disabled": 0},
@@ -157,12 +154,12 @@ def _sum_vat_amount(doc):
     vat_amount_row = [x for x in doc.taxes if x.get("account_head") in tax_accounts]
 
     total_vat_amount = 0
-    taxes_rate = []
+    tax_accounts_seen = set()
     for tax in vat_amount_row:
-        if tax.get("rate") in taxes_rate:
+        if tax.get("account_head") in tax_accounts_seen:
             frappe.throw(_("VAT {} is Duplicated in Document {}").format(tax.get("rate"), doc.name))
         total_vat_amount += tax.get("tax_amount")
-        taxes_rate.append(tax.get("rate"))
+        tax_accounts_seen.add(tax.get("account_head"))
     return total_vat_amount
 
 
