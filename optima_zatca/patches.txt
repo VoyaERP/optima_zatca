@@ -14,3 +14,4 @@ optima_zatca.patches.v16.stop_requiring_item_tax_rows
 optima_zatca.patches.v16.refresh_accepted_status_chart
 optima_zatca.patches.v16.sync_sales_invoice_print_and_qr
 optima_zatca.patches.v16.sync_sales_invoice_branding
+optima_zatca.patches.v16.sync_sales_invoice_rtl_layout

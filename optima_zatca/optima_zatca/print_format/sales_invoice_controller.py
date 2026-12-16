@@ -4,6 +4,7 @@ import re
 from decimal import Decimal, ROUND_HALF_UP
 
 import frappe
+from bs4 import BeautifulSoup
 from frappe import _
 from frappe.model.document import Document
 from num2words.lang_AR import Num2Word_AR
@@ -28,8 +29,8 @@ def get_invoice_types() -> dict:
     return {
         (True, False): {"en": _("Tax Invoice"), "ar": "فاتورة ضريبية"},
         (True, True): {"en": _("Credit Note"), "ar": "اشعار دائن مرتجع"},
-        (False, False): {"en": _("Simplified Tax Invoice"), "ar": "فاتورة ضريبية"},
-        (False, True): {"en": _("Simplified Credit Note"), "ar": "فاتورة مرتجع"},
+        (False, False): {"en": _("Tax Invoice"), "ar": "فاتورة ضريبية"},
+        (False, True): {"en": _("Credit Note"), "ar": "فاتورة مرتجع"},
     }
 
 
@@ -325,14 +326,23 @@ def get_context(doc: Document | frappe._dict):
     return get_zatca_print_context(doc)
 
 
-def get_zatca_print_context(doc):
+def get_zatca_print_context(doc, letterhead_html=None):
     """Build print context only for an authorized, persisted Sales Invoice."""
     if doc.get("doctype") != "Sales Invoice" or not doc.get("name"):
         frappe.throw(_("A saved Sales Invoice is required"), frappe.PermissionError)
     invoice = frappe.get_doc("Sales Invoice", doc.get("name"))
     invoice.check_permission("read")
     invoice.check_permission("print")
-    return SalesInvoicePrintContextBuilder().build(invoice)
+    context = SalesInvoicePrintContextBuilder().build(invoice)
+    company = context.company
+    name = company.company_name_in_arabic or company.company_name or ""
+    name = re.sub(r"^شركة\s+|\s+Company$", "", name.strip(), flags=re.IGNORECASE)
+    context.header_company_name = name
+    logo = None
+    if letterhead_html:
+        logo = BeautifulSoup(letterhead_html, "html.parser").find("img", src=True)
+    context.header_logo = logo["src"] if logo else company.company_logo
+    return context
 
 
 

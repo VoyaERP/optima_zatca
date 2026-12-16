@@ -8,16 +8,16 @@ Add to your Print Format:
 #}
 
 {# Initialize context from controller #}
-{% set ctx = get_zatca_print_context(doc) %}
+{% set ctx = get_zatca_print_context(doc, letter_head if not no_letterhead else none) %}
 
 {# ==================== MACROS ==================== #}
 
 {# Macro for rendering bilingual labels #}
 {% macro bilingual_row(label_en, value, label_ar, value_class='text-center') %}
 <tr>
-    <td class="label-cell"><strong>{{ label_en }}</strong></td>
-    <td class="{{ value_class }}">{{ value or '' }}</td>
     <td class="label-cell text-right" dir="rtl"><strong>{{ label_ar }}</strong></td>
+    <td class="{{ value_class }}" dir="auto">{{ value or '' }}</td>
+    <td class="label-cell text-left" dir="ltr"><strong>{{ label_en }}</strong></td>
 </tr>
 {% endmacro %}
 
@@ -42,30 +42,42 @@ Add to your Print Format:
 {# Macro for totals row #}
 {% macro totals_row(label_en, label_ar, amount, currency=none, is_grand=false) %}
 <tr{% if is_grand %} class="grand-total-row" {% endif %}>
-    <th{% if is_grand %} class="grand-total-label" {% endif %} class="totals-label-en">
-        <strong>{{ label_en }}</strong>
+    <th class="totals-label-ar{% if is_grand %} grand-total-label{% endif %}" dir="rtl">
+        <strong>{{ label_ar }}</strong>
     </th>
     <td class="{% if is_grand %}grand-total-value{% else %}value-cell-center{% endif %}">
         {{ format_currency(amount, currency) }}
     </td>
-    <th{% if is_grand %} class="grand-total-label" {% endif %} class="totals-label-ar" dir="rtl">
-        <strong>{{ label_ar }}</strong>
+    <th class="totals-label-en{% if is_grand %} grand-total-label{% endif %}" dir="ltr">
+        <strong>{{ label_en }}</strong>
     </th>
 </tr>
 {% endmacro %}
 
             {# ==================== MAIN TEMPLATE ==================== #}
 
-            <div class="print-format-container">
-{% if letter_head and not no_letterhead %}
-<div class="optima-configured-letterhead optima-configured-letterhead-header">{{ letter_head }}</div>
-{% else %}
-<table class="optima-brand-header"><tr>
-<td class="optima-brand-identity"><div dir="rtl">{{ ctx.company.company_name_in_arabic or '' | e }}</div><strong>{{ ctx.company.company_name | e }}</strong><div>C.R. {{ (ctx.company.custom_commercial_register or ctx.company.registration_number or '') | e }}</div></td>
-<td class="optima-brand-logo">{% if ctx.company.company_logo %}<img src="{{ ctx.company.company_logo | e }}" alt="Company Logo">{% endif %}</td>
-<td class="optima-brand-end">&nbsp;</td>
-</tr></table>
-{% endif %}
+            <div class="optima-invoice-page" dir="rtl" lang="ar">
+            <div class="print-format-container" dir="rtl">
+                {% set seller = ctx.seller_address %}
+                {% set email = seller.email_id or ctx.company.email %}
+                {% set street = seller.custom_street_name or seller.address_line1 %}
+                {% set district = seller.custom_district or seller.district %}
+                <table class="optima-invoice-header">
+                    <tr>
+                        <td class="optima-invoice-identity">
+                            <strong dir="auto">{{ ctx.header_company_name | e }}</strong>
+                            {% if street or district or seller.city or seller.pincode %}
+                            <div>{{ [street, district, seller.city, seller.pincode] | select | join('، ') | e }}</div>
+                            {% endif %}
+                            {% if email %}<div><span dir="ltr">{{ email | e }}</span></div>{% endif %}
+                        </td>
+                        {% if ctx.header_logo %}
+                        <td class="optima-invoice-logo">
+                            <img src="{{ ctx.header_logo | e }}" alt="{{ ctx.header_company_name | e }}">
+                        </td>
+                        {% endif %}
+                    </tr>
+                </table>
                 <table class="main-table">
                     {# ==================== HEADER ==================== #}
                     <thead>
@@ -77,9 +89,9 @@ Add to your Print Format:
                                             <table class="header_table">
                                                     <thead>
                                                         <tr>
-                                                            <th class="header-title-en">{{ ctx.invoice_type.en }}</th>
-                                                            <th class="header-spacer">&nbsp;</th>
                                                             <th class="header-title-ar" dir="rtl">{{ ctx.invoice_type.ar }}</th>
+                                                            <th class="header-spacer">&nbsp;</th>
+                                                            <th class="header-title-en" dir="ltr">{{ ctx.invoice_type.en }}</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -112,11 +124,11 @@ Add to your Print Format:
                                     <table class="info-table info-table--seller">
                                                 <thead>
                                                     <tr>
-                                                        <td class="info-header info-header--left" colspan="2">
-                                                            Seller Information
-                                                        </td>
                                                         <td class="info-header info-header--right" dir="rtl">
                                                             بيانات البائع
+                                                        </td>
+                                                        <td class="info-header info-header--left" colspan="2" dir="ltr">
+                                                            Seller Information
                                                         </td>
                                                     </tr>
                                                 </thead>
@@ -134,11 +146,11 @@ Add to your Print Format:
                                     <table class="info-table info-table--client">
                                                 <thead>
                                                     <tr>
-                                                        <td class="info-header info-header--left" colspan="2">
-                                                            Client Information
-                                                        </td>
                                                         <td class="info-header info-header--right" dir="rtl">
                                                             بيانات العميل
+                                                        </td>
+                                                        <td class="info-header info-header--left" colspan="2" dir="ltr">
+                                                            Client Information
                                                         </td>
                                                     </tr>
                                                 </thead>
@@ -154,22 +166,36 @@ Add to your Print Format:
                                 </div>
 
                                 {# ==================== ITEMS TABLE ==================== #}
+                                {% set show_rate = doc.conversion_rate and doc.conversion_rate != 1 %}
                                 <table class="items-table">
+                                    <colgroup>
+                                        <col style="width: 4%">
+                                        <col style="width: 8%">
+                                        <col style="width: {{ 29 if show_rate else 36 }}%">
+                                        <col style="width: 6%">
+                                        <col style="width: 6%">
+                                        <col style="width: 6%">
+                                        {% if show_rate %}<col style="width: 7%">{% endif %}
+                                        <col style="width: 8%">
+                                        <col style="width: 9%">
+                                        <col style="width: 8%">
+                                        <col style="width: 9%">
+                                    </colgroup>
                                     <thead>
                                         <tr>
-                                            <th class="items-header items-header--first">{{ _("Serial") }}</th>
-                                            <th class="items-header">{{ _("Item Code") }}</th>
-                                            <th class="items-header">{{ _("Description") }}</th>
-                                            <th class="items-header">{{ _("Unit") }}</th>
-                                            <th class="items-header">{{ _("Qty") }}</th>
-                                            <th class="items-header">{{ _("Currency") }}</th>
-                                            {% if doc.conversion_rate and doc.conversion_rate != 1 %}
-                                            <th class="items-header">{{ _("Cur. Rate") }}</th>
+                                            <th class="items-header items-header--first">م</th>
+                                            <th class="items-header">الصنف</th>
+                                            <th class="items-header">الوصف</th>
+                                            <th class="items-header">الوحدة</th>
+                                            <th class="items-header">الكمية</th>
+                                            <th class="items-header">العملة</th>
+                                            {% if show_rate %}
+                                            <th class="items-header">الصرف</th>
                                             {% endif %}
-                                            <th class="items-header">{{ _("U. Price") }}</th>
-                                            <th class="items-header">{{ _("Before VAT") }}</th>
-                                            <th class="items-header">{{ _("VAT") }}</th>
-                                            <th class="items-header items-header--last">{{ _("Total") }}</th>
+                                            <th class="items-header">سعر الوحدة</th>
+                                            <th class="items-header">قبل الضريبة</th>
+                                            <th class="items-header">الضريبة</th>
+                                            <th class="items-header items-header--last">الإجمالي</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -179,11 +205,11 @@ Add to your Print Format:
                                             <td class="items-cell items-cell--item-code">
                                                 {{ item.item_code }}
                                             </td>
-                                            <td class="items-cell items-cell--description">{{ item.item_name }}</td>
+                                            <td class="items-cell items-cell--description" dir="auto">{{ frappe.utils.strip_html(item.description or item.item_name or '') | e }}</td>
                                             <td class="items-cell items-cell--uom">{{ item.uom }}</td>
                                             <td class="items-cell items-cell--qty">{{ item.qty }}</td>
                                             <td class="items-cell items-cell--currency">{{ doc.currency }}</td>
-                                            {% if doc.conversion_rate and doc.conversion_rate != 1 %}
+                                            {% if show_rate %}
                                             <td class="items-cell items-cell--rate">{{ doc.conversion_rate }}</td>
                                             {% endif %}
                                             <td class="items-cell items-cell--price">
@@ -207,7 +233,7 @@ Add to your Print Format:
                     </tbody>
 
                     {# ==================== FOOTER ==================== #}
-                    <tfoot>
+                    <tbody class="invoice-summary">
                         <tr>
                             <td>
                                 <div class="footer-container">
@@ -440,7 +466,7 @@ Add to your Print Format:
                                 </div>
                             </td>
                         </tr>
-                    </tfoot>
+                    </tbody>
                 </table>
             </div>
 
@@ -450,7 +476,7 @@ Add to your Print Format:
             {% set email = seller.email_id or ctx.company.email %}
             {% set district = seller.custom_district or seller.district %}
             {% set street = seller.custom_street_name or seller.address_line1 %}
-            <div class="optima-brand-footer">
+            <div id="footer-html" class="optima-brand-footer">
                 <div class="optima-footer-art" aria-hidden="true">
                     <span></span><span></span><span></span>
                 </div>
@@ -470,4 +496,5 @@ Add to your Print Format:
                     </div>
                     {% endif %}
                 </div>
+            </div>
             </div>
