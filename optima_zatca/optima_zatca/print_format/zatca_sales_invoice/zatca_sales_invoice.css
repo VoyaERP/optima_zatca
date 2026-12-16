@@ -70,7 +70,7 @@ table, tbody, thead, tfoot, tr, th, td {
 /* ==================== PAGE SETUP ==================== */
 @page {
     size: A4;
-    margin: 10mm;
+    margin: 10mm 10mm 28mm;
 }
 
 /* ============================================================
@@ -86,6 +86,7 @@ table, tbody, thead, tfoot, tr, th, td {
 .print-format {
     padding: var(--spacing-md);
     margin: var(--spacing-sm);
+    margin-bottom: 28mm;
 }
 
 /* 
@@ -598,21 +599,31 @@ table, tbody, thead, tfoot, tr, th, td {
 }
 
 @media screen {
-    .optima-invoice-page:has(> .optima-brand-footer) {
+    .optima-invoice-page {
         display: flex;
-        flex-direction: column;
-        min-height: 255mm;
-    }
-    .optima-invoice-page > .optima-brand-footer {
-        margin-top: var(--spacing-xl);
-    }
-    .optima-invoice-page:has(> .optima-brand-footer) > .print-format-container {
         flex: 1 0 auto;
+        flex-direction: column;
+    }
+    .optima-invoice-page > #footer-html {
+        margin-top: auto;
+        padding-top: 8px;
     }
 }
 
 @media print {
+    .print-format {
+        margin-bottom: 0;
+    }
+    /* wkhtmltopdf extracts this wrapper. This rule applies to browser printing. */
+    .optima-invoice-page > #footer-html {
+        position: fixed;
+        right: 0;
+        left: 0;
+        bottom: -21mm;
+        padding: 0;
+    }
     .optima-brand-footer {
+        margin: 0;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }

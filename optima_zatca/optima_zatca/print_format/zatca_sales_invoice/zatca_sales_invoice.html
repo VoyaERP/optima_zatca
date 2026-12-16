@@ -479,25 +479,27 @@ Add to your Print Format:
             {% set email = seller.email_id or ctx.company.email %}
             {% set district = seller.custom_district or seller.district %}
             {% set street = seller.custom_street_name or seller.address_line1 %}
-            <div class="optima-brand-footer">
-                <div class="optima-footer-art" aria-hidden="true">
-                    <span></span><span></span><span></span>
-                </div>
-                <div class="optima-footer-content">
-                    {% if main_phone or other_phone or email %}
-                    <div>
-                        {% if main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ main_phone | e }}</span>{% endif %}
-                        {% if other_phone and other_phone != main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ other_phone | e }}</span>{% endif %}
-                        {% if email %}<span class="optima-footer-contact"><span class="optima-footer-icon">✉</span>{{ email | e }}</span>{% endif %}
+            <div id="footer-html">
+                <div class="optima-brand-footer letter-head-footer">
+                    <div class="optima-footer-art" aria-hidden="true">
+                        <span></span><span></span><span></span>
                     </div>
-                    {% endif %}
-                    {% if seller.city or seller.building_no or district or street or seller.pincode %}
-                    <div class="optima-footer-contact">
-                        <span class="optima-footer-icon">●</span><span dir="rtl">
-                        {{ [seller.city, seller.building_no, district, street, ('الرمز البريدي ' ~ seller.pincode) if seller.pincode else none] | select | join(' – ') | e }}
-                        </span>
+                    <div class="optima-footer-content">
+                        {% if main_phone or other_phone or email %}
+                        <div>
+                            {% if main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ main_phone | e }}</span>{% endif %}
+                            {% if other_phone and other_phone != main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ other_phone | e }}</span>{% endif %}
+                            {% if email %}<span class="optima-footer-contact"><span class="optima-footer-icon">✉</span>{{ email | e }}</span>{% endif %}
+                        </div>
+                        {% endif %}
+                        {% if seller.city or seller.building_no or district or street or seller.pincode %}
+                        <div class="optima-footer-contact">
+                            <span class="optima-footer-icon">●</span><span dir="rtl">
+                            {{ [seller.city, seller.building_no, district, street, ('الرمز البريدي ' ~ seller.pincode) if seller.pincode else none] | select | join(' – ') | e }}
+                            </span>
+                        </div>
+                        {% endif %}
                     </div>
-                    {% endif %}
                 </div>
             </div>
             </div>
