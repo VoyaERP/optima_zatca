@@ -94,10 +94,11 @@ def _submit_to_zatca_api(submission: dict):
 
 def _decide_submission_outcome(response, generated_qr_code: str) -> SubmissionOutcome:
     """Decide the business outcome of a ZATCA submission response."""
-    is_success = _is_success_status_code(response.status_code)
+    invoice_status = _decide_invoice_status(response, _is_success_status_code(response.status_code))
+    is_success = invoice_status in ("CLEARED", "REPORTED")
     return SubmissionOutcome(
         is_success=is_success,
-        invoice_status=_decide_invoice_status(response, is_success),
+        invoice_status=invoice_status if is_success else None,
         response_qrcode=_decide_response_qrcode(response, generated_qr_code, is_success),
         log_status=_decide_log_status(response.status_code, is_success),
         log_conclusion=_decide_log_conclusion(response),
@@ -114,7 +115,12 @@ def _decide_invoice_status(response, is_success: bool) -> str | None:
     if not is_success:
         return None
 
-    response_json = response.json()
+    try:
+        response_json = response.json()
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(response_json, dict):
+        return None
     return response_json.get("clearanceStatus") or response_json.get("reportingStatus")
 
 
@@ -128,6 +134,8 @@ def _decide_response_qrcode(response, generated_qr_code: str, is_success: bool) 
 
 def _decide_log_status(status_code: int, is_success: bool) -> str:
     """Decide the log status label for this response."""
+    if not is_success:
+        return "Failed"
     if status_code == 200:
         return "Success"
 
