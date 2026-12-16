@@ -312,13 +312,22 @@ class SalesInvoicePrintContextBuilder:
         return amount
 
 
-@frappe.whitelist()
 def get_context(doc: Document | frappe._dict):
     """
     Prepares all data needed for the Sales Invoice print format.
     This moves database queries out of the Jinja template for better performance.
     """
-    return SalesInvoicePrintContextBuilder().build(doc)
+    return get_zatca_print_context(doc)
+
+
+def get_zatca_print_context(doc):
+    """Build print context only for an authorized, persisted Sales Invoice."""
+    if doc.get("doctype") != "Sales Invoice" or not doc.get("name"):
+        frappe.throw(_("A saved Sales Invoice is required"), frappe.PermissionError)
+    invoice = frappe.get_doc("Sales Invoice", doc.get("name"))
+    invoice.check_permission("read")
+    invoice.check_permission("print")
+    return SalesInvoicePrintContextBuilder().build(invoice)
 
 
 def get_invoice_type(customer_tax_id, is_return):
