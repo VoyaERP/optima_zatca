@@ -162,20 +162,20 @@ Add to your Print Format:
                                 <table class="items-table">
                                     <colgroup>
                                         <col style="width: 4%">
-                                        <col style="width: {{ 35 if show_rate else 42 }}%">
+                                        <col style="width: {{ 27 if show_rate else 34 }}%">
+                                        <col style="width: 10%">
                                         <col style="width: 7%">
-                                        <col style="width: 6%">
-                                        <col style="width: 6%">
+                                        <col style="width: 7%">
                                         {% if show_rate %}<col style="width: 7%">{% endif %}
-                                        <col style="width: 8%">
                                         <col style="width: 9%">
-                                        <col style="width: 8%">
+                                        <col style="width: 10%">
+                                        <col style="width: 9%">
                                         <col style="width: 10%">
                                     </colgroup>
                                     <thead>
                                         <tr>
                                             <th class="items-header items-header--first">م</th>
-                                            <th class="items-header">الصنف</th>
+                                            <th class="items-header items-header--description">الصنف</th>
                                             <th class="items-header">الوحدة</th>
                                             <th class="items-header">الكمية</th>
                                             <th class="items-header">العملة</th>
@@ -193,23 +193,23 @@ Add to your Print Format:
                                         <tr class="items-row">
                                             <td class="items-cell items-cell--serial">{{ item.idx }}</td>
                                             <td class="items-cell items-cell--description" dir="auto">{{ frappe.utils.strip_html(item.description or item.item_name or '') | e }}</td>
-                                            <td class="items-cell items-cell--uom">{{ item.uom }}</td>
-                                            <td class="items-cell items-cell--qty">{{ item.qty }}</td>
-                                            <td class="items-cell items-cell--currency">{{ doc.currency }}</td>
+                                            <td class="items-cell items-cell--uom" dir="auto">{{ item.uom | e }}</td>
+                                            <td class="items-cell items-cell--qty items-cell--numeric" dir="ltr">{{ item.qty }}</td>
+                                            <td class="items-cell items-cell--currency items-cell--numeric" dir="ltr">{{ doc.currency }}</td>
                                             {% if show_rate %}
-                                            <td class="items-cell items-cell--rate">{{ doc.conversion_rate }}</td>
+                                            <td class="items-cell items-cell--rate items-cell--numeric" dir="ltr">{{ doc.conversion_rate }}</td>
                                             {% endif %}
-                                            <td class="items-cell items-cell--price">
-                                                {{ "{:.2f}".format(item.rate) if item.rate else "0.00" }}
+                                            <td class="items-cell items-cell--price items-cell--numeric" dir="ltr">
+                                                {{ "{:,.2f}".format(item.rate) if item.rate else "0.00" }}
                                             </td>
-                                            <td class="items-cell items-cell--amount">
-                                                {{ "{:.2f}".format(item.amount) if item.amount else "0.00" }}
+                                            <td class="items-cell items-cell--amount items-cell--numeric" dir="ltr">
+                                                {{ "{:,.2f}".format(item.amount) if item.amount else "0.00" }}
                                             </td>
-                                            <td class="items-cell items-cell--tax">
-                                                {{ "{:.2f}".format(item.tax_amount) if item.tax_amount else "0.00" }}
+                                            <td class="items-cell items-cell--tax items-cell--numeric" dir="ltr">
+                                                {{ "{:,.2f}".format(item.tax_amount) if item.tax_amount else "0.00" }}
                                             </td>
-                                            <td class="items-cell items-cell--total">
-                                                {{ "{:.2f}".format(item.total_amount) if item.total_amount else "0.00" }}
+                                            <td class="items-cell items-cell--total items-cell--numeric" dir="ltr">
+                                                {{ "{:,.2f}".format(item.total_amount) if item.total_amount else "0.00" }}
                                             </td>
                                         </tr>
                                         {% endfor %}
@@ -279,7 +279,7 @@ Add to your Print Format:
                                                 doc.conversion_rate, 'SAR') }}
                                                 {{ totals_row('Total Before Tax', 'المبلغ قبل الضريبة', doc.net_total *
                                                 doc.conversion_rate, 'SAR') }}
-                                                {{ totals_row('VAT (' ~ tax.rate ~ '%)', 'مجموع الضريبة',
+                                                {{ totals_row('VAT', 'مجموع الضريبة',
                                                 doc.total_taxes_and_charges * doc.conversion_rate, 'SAR') }}
                                                 {{ totals_row('Total Amount', 'المجموع الاجمالى', doc.grand_total *
                                                 doc.conversion_rate, 'SAR', is_grand=true) }}
@@ -298,9 +298,8 @@ Add to your Print Format:
                                                 {% endif %}
                                             </tbody>
                                         </table>
-                                    </td>
-                                    </tr>
-                                </table>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
 
@@ -455,5 +454,33 @@ Add to your Print Format:
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            {% set seller = ctx.seller_address %}
+            {% set main_phone = seller.phone or ctx.company.phone_no %}
+            {% set other_phone = seller.mobile_no or ctx.company.phone_no %}
+            {% set email = seller.email_id or ctx.company.email %}
+            {% set district = seller.custom_district or seller.district %}
+            {% set street = seller.custom_street_name or seller.address_line1 %}
+            <div id="footer-html" class="optima-brand-footer">
+                <div class="optima-footer-art" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="optima-footer-content">
+                    {% if main_phone or other_phone or email %}
+                    <div>
+                        {% if main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ main_phone | e }}</span>{% endif %}
+                        {% if other_phone and other_phone != main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ other_phone | e }}</span>{% endif %}
+                        {% if email %}<span class="optima-footer-contact"><span class="optima-footer-icon">✉</span>{{ email | e }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+                    {% if seller.city or seller.building_no or district or street or seller.pincode %}
+                    <div class="optima-footer-contact">
+                        <span class="optima-footer-icon">●</span><span dir="rtl">
+                        {{ [seller.city, seller.building_no, district, street, ('الرمز البريدي ' ~ seller.pincode) if seller.pincode else none] | select | join(' – ') | e }}
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
             </div>
             </div>

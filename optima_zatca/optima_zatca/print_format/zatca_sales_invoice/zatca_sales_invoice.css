@@ -70,7 +70,7 @@ table, tbody, thead, tfoot, tr, th, td {
 /* ==================== PAGE SETUP ==================== */
 @page {
     size: A4;
-    margin: 10mm;
+    margin: 10mm 10mm 24mm;
 }
 
 /* ============================================================
@@ -86,6 +86,7 @@ table, tbody, thead, tfoot, tr, th, td {
 .print-format {
     padding: var(--spacing-md);
     margin: var(--spacing-sm);
+    margin-bottom: 24mm;
 }
 
 /* 
@@ -179,45 +180,49 @@ table, tbody, thead, tfoot, tr, th, td {
     margin: var(--spacing-lg) 0;
 }
 
-.items-header {
+.items-table .items-header {
+    color: #49372f;
     background-color: var(--table-header-bg);
-    padding: var(--spacing-md);
+    padding: 7px 3px !important;
     font-weight: 700;
-    font-size: var(--font-size-base);
+    font-size: var(--font-size-sm);
     text-align: center;
-    border-right: var(--border-width) solid var(--table-border-color);
-    white-space: normal;
-    overflow-wrap: break-word;
+    vertical-align: middle !important;
+    border-right: 1px solid #d9cbbf;
+    border-bottom: 2px solid #d9cbbf;
+    white-space: nowrap;
 }
-
+.items-table .items-header--description {
+    text-align: right;
+    padding-right: 8px !important;
+}
 .items-header--first {
     border-radius: 0 var(--border-radius-lg) 0 0;
 }
-
 .items-header--last {
     border-radius: var(--border-radius-lg) 0 0 0;
 }
-
 .items-row:nth-child(even) {
-    background-color: var(--color-background-alt);
+    background-color: #faf7f3;
 }
-
-.items-row:hover {
-    background-color: var(--table-row-hover);
-}
-
-.items-cell {
-    padding: var(--spacing-sm) var(--spacing-md);
+.items-table .items-cell {
+    padding: 6px 3px !important;
     border: var(--border-width) solid var(--color-border-light);
     font-size: var(--font-size-sm);
+    line-height: 1.4;
     text-align: center;
-    vertical-align: middle;
-    word-wrap: break-word;
+    vertical-align: middle !important;
 }
-
-.items-cell--description {
+.items-table .items-cell--numeric {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.items-table .items-cell--description {
+    padding-right: 8px !important;
     text-align: right;
     white-space: pre-line;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 /* ============================================================
@@ -524,4 +529,89 @@ table, tbody, thead, tfoot, tr, th, td {
 }
 .print-format-container .amount-in-words[dir="rtl"] {
     text-align: center !important;
+}
+.optima-brand-footer {
+    position: relative;
+    overflow: hidden;
+    margin: 12px 0 0;
+    min-height: 52px;
+    color: #fff;
+    background: #49372f;
+    border-top: 4px solid #ded8d5;
+    page-break-inside: avoid;
+}
+.optima-footer-content {
+    position: relative;
+    z-index: 1;
+    direction: ltr;
+    text-align: left;
+    padding: 7px 22% 7px 7%;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.optima-footer-contact {
+    display: inline-block;
+    margin-right: 10px;
+}
+.optima-footer-icon {
+    display: inline-block;
+    margin-right: 4px;
+    color: #f06730;
+    font-family: "DejaVu Sans", sans-serif !important;
+}
+.optima-footer-art {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 25%;
+    height: 100%;
+}
+.optima-footer-art span {
+    position: absolute;
+    background: #d74b19;
+    width: 116px;
+    height: 38px;
+    bottom: -28px;
+    right: 35px;
+    transform: rotate(34deg);
+}
+.optima-footer-art span:nth-child(2) {
+    right: -35px;
+    bottom: 11px;
+    height: 18px;
+}
+.optima-footer-art span:nth-child(3) {
+    right: -29px;
+    bottom: 25px;
+    height: 14px;
+    border: 1px solid #a76140;
+    background: transparent;
+}
+
+@media screen {
+    .optima-invoice-page:has(> #footer-html) {
+        display: flex;
+        flex-direction: column;
+        min-height: 255mm;
+    }
+    .optima-invoice-page > #footer-html {
+        margin-top: var(--spacing-xl);
+    }
+    .optima-invoice-page:has(> #footer-html) > .print-format-container {
+        flex: 1 0 auto;
+    }
+}
+
+@media print {
+    .optima-invoice-page > #footer-html {
+        position: fixed;
+        right: 0;
+        left: 0;
+        bottom: -17mm;
+        margin: 0;
+    }
+    .optima-brand-footer {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
 }
