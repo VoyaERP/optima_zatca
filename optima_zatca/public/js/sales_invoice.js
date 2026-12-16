@@ -27,8 +27,28 @@ const ADJUSTMENT_TYPES = optima_zatca.sales_invoice.prepayment.ADJUSTMENT_TYPES;
 
 frappe.ui.form.on("Sales Invoice", {
     async refresh(frm) {
-        // Reuse the stored QR attachment; never regenerate it on form refresh.
-        frm.toggle_display("ksa_einv_qr", Boolean(frm.doc.ksa_einv_qr));
+        // Render the stored QR in Payments without changing invoice data.
+        frm.toggle_display("ksa_einv_qr", false);
+        const section = frm.fields_dict.advances_section;
+        if (section && section.wrapper) {
+            const wrapper = $(section.wrapper);
+            wrapper.find(".optima-invoice-qr").remove();
+            const qr = frm.doc.ksa_einv2_qr || frm.doc.ksa_einv_qr;
+            if (qr && /^\/(?:private\/)?files\//.test(qr)) {
+                const panel = $("<div>").addClass("optima-invoice-qr").css({padding: "16px 0"});
+                $("<div>").text(__("KSA E-Invoicing QR")).appendTo(panel);
+                $("<img>").attr({src: qr, alt: __("ZATCA QR Code")})
+                    .css({width: "160px", height: "160px", objectFit: "contain"}).appendTo(panel);
+                wrapper.append(panel);
+            }
+        }
+        if (frm.doc.docstatus === 1 && frm.perm && frm.perm.some(p => p.print)) {
+            frm.add_custom_button(__("Print ZATCA Invoice"), () => {
+                const params = new URLSearchParams({doctype: frm.doctype, name: frm.docname,
+                    format: "Zatca Sales Invoice", trigger_print: "1"});
+                window.open("/printview?" + params.toString(), "_blank", "noopener");
+            });
+        }
         frm.trigger("add_zatca_button");
         frm.trigger("add_pdfa3_button");
         frm.trigger('remove_send_to_zatca_button');
