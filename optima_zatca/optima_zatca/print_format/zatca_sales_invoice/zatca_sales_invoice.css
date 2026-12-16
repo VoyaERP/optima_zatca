@@ -574,19 +574,14 @@ table, tbody, thead, tfoot, tr, th, td {
     background: transparent;
 }
 
-/* Frappe 16 adds hidden-pdf to the native footer in the iframe preview. */
-.optima-invoice-page > #footer-html.hidden-pdf {
-    display: block !important;
-}
-
 @media screen {
     .optima-invoice-page {
         display: flex;
         flex: 1 0 auto;
         flex-direction: column;
     }
-    .optima-invoice-page > #footer-html {
-        margin-top: auto !important;
+    .optima-invoice-page > .optima-page-footer {
+        margin-top: auto;
         padding-top: 8px;
     }
 }
@@ -595,8 +590,7 @@ table, tbody, thead, tfoot, tr, th, td {
     .print-format {
         margin-bottom: 0;
     }
-    /* wkhtmltopdf extracts this wrapper. This rule applies to browser printing. */
-    .optima-invoice-page > #footer-html {
+    .optima-invoice-page > .optima-page-footer {
         position: fixed;
         right: 0;
         left: 0;
