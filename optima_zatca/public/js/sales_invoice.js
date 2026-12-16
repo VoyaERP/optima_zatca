@@ -27,6 +27,8 @@ const ADJUSTMENT_TYPES = optima_zatca.sales_invoice.prepayment.ADJUSTMENT_TYPES;
 
 frappe.ui.form.on("Sales Invoice", {
     async refresh(frm) {
+        // Reuse the stored QR attachment; never regenerate it on form refresh.
+        frm.toggle_display("ksa_einv_qr", Boolean(frm.doc.ksa_einv_qr));
         frm.trigger("add_zatca_button");
         frm.trigger("add_pdfa3_button");
         frm.trigger('remove_send_to_zatca_button');
