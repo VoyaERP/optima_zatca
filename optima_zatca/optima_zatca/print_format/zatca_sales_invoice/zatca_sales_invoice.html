@@ -21,6 +21,15 @@ Add to your Print Format:
 </tr>
 {% endmacro %}
 
+{% macro invoice_detail(label_ar, label_en, value) %}
+    {% if value %}
+    <div class="optima-invoice-detail">
+        <div class="optima-invoice-detail-label">{{ label_ar }} <span dir="ltr">{{ label_en }}</span></div>
+        <strong dir="auto">{{ value | e }}</strong>
+    </div>
+    {% endif %}
+{% endmacro %}
+
 {# Macro for address fields #}
 {% macro address_section(address, is_seller=false) %}
 {{ bilingual_row('Building No:', address.building_no, 'رقم المبني:') }}
@@ -62,57 +71,40 @@ Add to your Print Format:
                 {% set email = seller.email_id or ctx.company.email %}
                 {% set street = seller.custom_street_name or seller.address_line1 %}
                 {% set district = seller.custom_district or seller.district %}
-                <table class="optima-invoice-header">
-                    <tr>
-                        <td class="optima-invoice-identity">
-                            <strong dir="auto">{{ ctx.header_company_name | e }}</strong>
-                            {% if street or district or seller.city or seller.pincode %}
-                            <div>{{ [street, district, seller.city, seller.pincode] | select | join('، ') | e }}</div>
-                            {% endif %}
-                            {% if email %}<div><span dir="ltr">{{ email | e }}</span></div>{% endif %}
-                        </td>
-                        {% if ctx.header_logo %}
-                        <td class="optima-invoice-logo">
-                            <img src="{{ ctx.header_logo | e }}" alt="{{ ctx.header_company_name | e }}">
-                        </td>
-                        {% endif %}
-                    </tr>
-                </table>
-                <table class="main-table">
-                    {# ==================== HEADER ==================== #}
-                    <thead>
+                <div class="optima-invoice-heading">
+                    <table class="optima-invoice-header">
                         <tr>
-                            <td>
-                                <table class="layout-grid-table" style="width: 100%;"> 
-                                    <tr>
-                                        <td style="width: 100%; vertical-align: top; padding: 0;">
-                                            <table class="header_table">
-                                                    <thead>
-                                                        <tr>
-                                                            <th class="header-title-ar" dir="rtl">{{ ctx.invoice_type.ar }}</th>
-                                                            <th class="header-spacer">&nbsp;</th>
-                                                            <th class="header-title-en" dir="ltr">{{ ctx.invoice_type.en }}</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {{ bilingual_row('Invoice No.', doc.name, 'رقم الفاتورة:') }}
-                                                        {{ bilingual_row('Issue Date', frappe.format_date(doc.posting_date, 'dd MMMM
-                                                        YYYY'), 'تاريخ الإصدار:') }}
-                                                        {{ bilingual_row('Customer Ref:', doc.custom_customer_ref, 'مرجع العميل') }}
-                                                        {{ bilingual_row('Vendor ID:', doc.custom_vender_id, 'رقم البائع') }}
-
-                                                        {% if doc.po_no %}
-                                                        {{ bilingual_row('Purchase Order', doc.po_no, 'أمر الشراء') }}
-                                                        {% endif %}
-                                                    </tbody>
-                                            </table>
-                                        </td>
-                                    </tr>
-                                </table>
+                            <td class="optima-invoice-identity">
+                                <h1>{{ ctx.invoice_type.ar | e }}</h1>
+                                <div class="optima-invoice-english-title" dir="ltr">{{ ctx.invoice_type.en | e }}</div>
+                            </td>
+                            <td class="optima-invoice-brand">
+                                {% if ctx.header_logo %}
+                                <img src="{{ ctx.header_logo | e }}" alt="{{ ctx.header_company_name | e }}">
+                                {% endif %}
+                                {% if ctx.header_company_name %}<strong dir="auto">{{ ctx.header_company_name | e }}</strong>{% endif %}
+                                {% if street or district or seller.city or seller.pincode %}
+                                <div>{{ [street, district, seller.city, seller.pincode] | select | join('، ') | e }}</div>
+                                {% endif %}
+                                {% if email %}<div><span dir="ltr">{{ email | e }}</span></div>{% endif %}
                             </td>
                         </tr>
-                    </thead>
-
+                    </table>
+                    <table class="optima-invoice-details">
+                        <tr>
+                            <td>
+                                {{ invoice_detail('رقم الفاتورة', 'Invoice No.', doc.name) }}
+                                {{ invoice_detail('مرجع العميل', 'Customer Ref.', doc.custom_customer_ref) }}
+                                {{ invoice_detail('أمر الشراء', 'Purchase Order', doc.po_no) }}
+                            </td>
+                            <td>
+                                {{ invoice_detail('تاريخ الإصدار', 'Issue Date', frappe.format_date(doc.posting_date, 'dd MMMM yyyy')) }}
+                                {{ invoice_detail('رقم البائع', 'Vendor ID', doc.custom_vender_id) }}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <table class="main-table">
                     {# ==================== BODY ==================== #}
                     <tbody>
                         <tr>
@@ -170,22 +162,20 @@ Add to your Print Format:
                                 <table class="items-table">
                                     <colgroup>
                                         <col style="width: 4%">
-                                        <col style="width: 8%">
-                                        <col style="width: {{ 29 if show_rate else 36 }}%">
-                                        <col style="width: 6%">
+                                        <col style="width: {{ 35 if show_rate else 42 }}%">
+                                        <col style="width: 7%">
                                         <col style="width: 6%">
                                         <col style="width: 6%">
                                         {% if show_rate %}<col style="width: 7%">{% endif %}
                                         <col style="width: 8%">
                                         <col style="width: 9%">
                                         <col style="width: 8%">
-                                        <col style="width: 9%">
+                                        <col style="width: 10%">
                                     </colgroup>
                                     <thead>
                                         <tr>
                                             <th class="items-header items-header--first">م</th>
                                             <th class="items-header">الصنف</th>
-                                            <th class="items-header">الوصف</th>
                                             <th class="items-header">الوحدة</th>
                                             <th class="items-header">الكمية</th>
                                             <th class="items-header">العملة</th>
@@ -202,9 +192,6 @@ Add to your Print Format:
                                         {% for item in doc.items %}
                                         <tr class="items-row">
                                             <td class="items-cell items-cell--serial">{{ item.idx }}</td>
-                                            <td class="items-cell items-cell--item-code">
-                                                {{ item.item_code }}
-                                            </td>
                                             <td class="items-cell items-cell--description" dir="auto">{{ frappe.utils.strip_html(item.description or item.item_name or '') | e }}</td>
                                             <td class="items-cell items-cell--uom">{{ item.uom }}</td>
                                             <td class="items-cell items-cell--qty">{{ item.qty }}</td>
@@ -232,7 +219,7 @@ Add to your Print Format:
                         </tr>
                     </tbody>
 
-                    {# ==================== FOOTER ==================== #}
+                    {# ==================== INVOICE SUMMARY ==================== #}
                     <tbody class="invoice-summary">
                         <tr>
                             <td>
@@ -468,33 +455,5 @@ Add to your Print Format:
                         </tr>
                     </tbody>
                 </table>
-            </div>
-
-            {% set seller = ctx.seller_address %}
-            {% set main_phone = seller.phone or ctx.company.phone_no %}
-            {% set other_phone = seller.mobile_no or ctx.company.phone_no %}
-            {% set email = seller.email_id or ctx.company.email %}
-            {% set district = seller.custom_district or seller.district %}
-            {% set street = seller.custom_street_name or seller.address_line1 %}
-            <div id="footer-html" class="optima-brand-footer">
-                <div class="optima-footer-art" aria-hidden="true">
-                    <span></span><span></span><span></span>
-                </div>
-                <div class="optima-footer-content">
-                    {% if main_phone or other_phone or email %}
-                    <div>
-                        {% if main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ main_phone | e }}</span>{% endif %}
-                        {% if other_phone and other_phone != main_phone %}<span class="optima-footer-contact"><span class="optima-footer-icon">☎</span>{{ other_phone | e }}</span>{% endif %}
-                        {% if email %}<span class="optima-footer-contact"><span class="optima-footer-icon">✉</span>{{ email | e }}</span>{% endif %}
-                    </div>
-                    {% endif %}
-                    {% if seller.city or seller.building_no or district or street or seller.pincode %}
-                    <div class="optima-footer-contact">
-                        <span class="optima-footer-icon">●</span><span dir="rtl">
-                        {{ [seller.city, seller.building_no, district, street, ('الرمز البريدي ' ~ seller.pincode) if seller.pincode else none] | select | join(' – ') | e }}
-                        </span>
-                    </div>
-                    {% endif %}
-                </div>
             </div>
             </div>

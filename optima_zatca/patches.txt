@@ -15,3 +15,4 @@ optima_zatca.patches.v16.refresh_accepted_status_chart
 optima_zatca.patches.v16.sync_sales_invoice_print_and_qr
 optima_zatca.patches.v16.sync_sales_invoice_branding
 optima_zatca.patches.v16.sync_sales_invoice_rtl_layout
+optima_zatca.patches.v16.refresh_sales_invoice_layout_without_footer
