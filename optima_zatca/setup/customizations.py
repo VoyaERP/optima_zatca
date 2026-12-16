@@ -106,7 +106,7 @@ def _base_sales_invoice_fields():
          "insert_after": "is_debit_note", "depends_on": "eval: doc.is_return || doc.is_debit_note",
          "mandatory_depends_on": "eval: doc.is_return || doc.is_debit_note"},
         {"fieldname": "ksa_einv_qr", "fieldtype": "Attach Image", "label": "KSA E-Invoicing QR",
-         "insert_after": "reason_for_issuance", "read_only": 1, "hidden": 1, "no_copy": 1},
+         "insert_after": "reason_for_issuance", "read_only": 1, "hidden": 0, "no_copy": 1, "depends_on": "eval:doc.ksa_einv_qr"},
         {"fieldname": "section_break89", "fieldtype": "Section Break", "insert_after": "ksa_einv_qr"},
         {"fieldname": "sent_to_zatca", "fieldtype": "Check", "label": "Sent To Zatca",
          "insert_after": "is_discounted", "read_only": 1, "no_copy": 1},
