@@ -12,3 +12,4 @@ optima_zatca.patches.v16.remove_csr_scratch_files
 optima_zatca.patches.v16.stop_requiring_item_tax_rows
 # Refresh the standard accepted-status chart on existing installations.
 optima_zatca.patches.v16.refresh_accepted_status_chart
+
