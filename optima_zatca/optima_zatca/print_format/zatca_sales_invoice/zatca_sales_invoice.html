@@ -69,10 +69,7 @@ Add to your Print Format:
                                                 <tr>
                                                     <td>
                                                         <!-- We use a placeholder that Python will replace with the absolute path -->
-                                                        <img src="__LETTERHEAD_LOGO_PATH__" class="company-logo" alt="Company Logo" 
-                                                            style="max-width: 100%; max-height: 120px; object-fit: contain;" 
-                                                            onerror="this.style.display='none'"
-                                                        />
+                                                        {% if ctx.company.company_logo %}<img src="{{ ctx.company.company_logo | e }}" class="company-logo" alt="Company Logo" style="max-width:100%;max-height:90px;">{% endif %}
                                                     </td>
                                                 </tr>
                                             </table>
@@ -91,8 +88,7 @@ Add to your Print Format:
                                                         {{ bilingual_row('Invoice No.', doc.name, 'رقم الفاتورة:') }}
                                                         {{ bilingual_row('Issue Date', frappe.format_date(doc.posting_date, 'dd MMMM
                                                         YYYY'), 'تاريخ الإصدار:') }}
-                                                        {{ bilingual_row('Customer Ref:', doc.custom_customer_ref, 'البضائع
-                                                        المستلمة') }}
+                                                        {{ bilingual_row('Customer Ref:', doc.custom_customer_ref, 'مرجع العميل') }}
                                                         {{ bilingual_row('Vendor ID:', doc.custom_vender_id, 'رقم البائع') }}
 
                                                         {% if doc.po_no %}
@@ -138,7 +134,7 @@ Add to your Print Format:
 
                                                     {{ address_section(ctx.seller_address, is_seller=true) }}
 
-                                                    {{ bilingual_row('CR Number:', ctx.company.custom_commercial_register, 'السجل التجاري:') }}
+                                                    {{ bilingual_row('CR Number:', ctx.company.custom_commercial_register or ctx.company.registration_number, 'السجل التجاري:') }}
                                                     {{ bilingual_row('VAT Number:', ctx.company.tax_id, 'الرقم الضريبي:') }}
                                                 </tbody>
                                     </table>
@@ -161,7 +157,7 @@ Add to your Print Format:
                                                         <td class="text-center" colspan="2">{{ doc.customer }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td colspan="2" class="text-right">{{ ctx.customer_address.address_line1 }}</td>
+                                                        <td colspan="2" class="text-right">{{ doc.customer_name or doc.customer }}</td>
                                                         <td class="label-cell text-right" dir="rtl">الإسم:</td>
                                                     </tr>
 
@@ -188,7 +184,7 @@ Add to your Print Format:
                                             {% endif %}
                                             <th class="items-header">{{ _("U. Price") }}</th>
                                             <th class="items-header">{{ _("Before VAT") }}</th>
-                                            <th class="items-header">{{ _("VAT") }} ({{ ctx.vat_rate }}%)</th>
+                                            <th class="items-header">{{ _("VAT") }}</th>
                                             <th class="items-header items-header--last">{{ _("Total") }}</th>
                                         </tr>
                                     </thead>
@@ -233,7 +229,7 @@ Add to your Print Format:
                                 <div class="footer-container">
                                     {# QR Code Section #}
                                     <div class="footer-qr">
-                                        {% set qr_code = doc.ksa_einv_qr or doc.ksa_einv2_qr %}
+                                        {% set qr_code = doc.ksa_einv2_qr or doc.ksa_einv_qr %}
                                         {% if qr_code %}
                                         <img src="{{ qr_code }}" alt="ZATCA QR Code" class="qr-image">
                                         {% endif %}
@@ -255,10 +251,10 @@ Add to your Print Format:
 
                                                 {% for tax in doc.taxes %}
                                                 {% if 'VAT' in (tax.description or '').upper() %}
-                                                {{ totals_row('VAT (' ~ ctx.vat_rate ~ '%)', 'مجموع الضريبة',
-                                                tax.tax_amount) }}
+                                                {{ totals_row('VAT (' ~ tax.rate ~ '%)', 'مجموع الضريبة',
+                                                tax.tax_amount_after_discount_amount if tax.tax_amount_after_discount_amount is not none else tax.tax_amount) }}
                                                 {% elif 'RETENTION' in (tax.description or '').upper() %}
-                                                {{ totals_row('Retention', 'الاحتفاظ', tax.tax_amount) }}
+                                                {{ totals_row('Retention', 'الاحتفاظ', tax.tax_amount_after_discount_amount if tax.tax_amount_after_discount_amount is not none else tax.tax_amount) }}
                                                 {% endif %}
                                                 {% endfor %}
 
@@ -286,7 +282,7 @@ Add to your Print Format:
                                                 doc.conversion_rate, 'SAR') }}
                                                 {{ totals_row('Total Before Tax', 'المبلغ قبل الضريبة', doc.net_total *
                                                 doc.conversion_rate, 'SAR') }}
-                                                {{ totals_row('VAT (' ~ ctx.vat_rate ~ '%)', 'مجموع الضريبة',
+                                                {{ totals_row('VAT (' ~ tax.rate ~ '%)', 'مجموع الضريبة',
                                                 doc.total_taxes_and_charges * doc.conversion_rate, 'SAR') }}
                                                 {{ totals_row('Total Amount', 'المجموع الاجمالى', doc.grand_total *
                                                 doc.conversion_rate, 'SAR', is_grand=true) }}
