@@ -10,7 +10,7 @@
  "doctype": "Dashboard Chart",
  "document_type": "Optima Zatca Logs",
  "dynamic_filters_json": "[]",
- "filters_json": "[[\"Optima Zatca Logs\",\"status\",\"in\",[\"Success\",\"Warning\",null],false]]",
+ "filters_json": "[[\"Optima Zatca Logs\",\"status\",\"in\",[\"Success\",\"Warning\"],false]]",
  "group_by_type": "Count",
  "idx": 0,
  "is_public": 0,
