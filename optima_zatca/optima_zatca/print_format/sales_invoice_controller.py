@@ -7,6 +7,7 @@ import frappe
 from bs4 import BeautifulSoup
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import flt
 from num2words.lang_AR import Num2Word_AR
 
 
@@ -342,6 +343,7 @@ def get_zatca_print_context(doc, letterhead_html=None):
     if letterhead_html:
         logo = BeautifulSoup(letterhead_html, "html.parser").find("img", src=True)
     context.header_logo = logo["src"] if logo else company.company_logo
+    context.linked_retention_percentage = get_linked_retention_percentage(invoice)
     return context
 
 
@@ -385,6 +387,43 @@ def get_arabic_amount_in_words(doc):
 
     prefix = "سالب " if amount < 0 else ""
     return f"{prefix}{words} فقط"
+
+
+def get_linked_retention_percentage(invoice):
+    """Read retention terms from a linked order and leave the amount to the invoice."""
+    for fieldname in ("purchase_order", "custom_purchase_order"):
+        field = invoice.meta.get_field(fieldname)
+        order = invoice.get(fieldname)
+        if order and field and field.fieldtype == "Link" and field.options == "Purchase Order":
+            return get_order_retention_percentage(
+                "Purchase Order",
+                {"name": order, "company": invoice.company, "docstatus": 1},
+            )
+
+    sales_orders = sorted({row.sales_order for row in invoice.items if row.sales_order})
+    filters = {"company": invoice.company, "customer": invoice.customer, "docstatus": 1}
+    if sales_orders:
+        filters["name"] = ["in", sales_orders]
+    elif invoice.po_no:
+        filters["po_no"] = invoice.po_no
+    else:
+        return None
+    return get_order_retention_percentage("Sales Order", filters)
+
+
+def get_order_retention_percentage(doctype, filters):
+    meta = frappe.get_meta(doctype)
+    rate_fields = ("retention_percentage", "custom_retention_percentage", "additional_discount_percentage")
+    fields = [field for field in rate_fields if meta.has_field(field)]
+    if not fields:
+        return None
+
+    rates = set()
+    for order in frappe.get_all(doctype, filters=filters, fields=fields):
+        values = (flt(order[field]) for field in fields)
+        rates.add(next((value for value in values if value), None))
+
+    return rates.pop() if len(rates) == 1 else None
 
 
 def get_invoice_type(customer_tax_id, is_return):

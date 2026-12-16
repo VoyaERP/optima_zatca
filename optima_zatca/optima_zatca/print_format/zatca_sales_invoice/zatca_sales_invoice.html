@@ -44,8 +44,11 @@ Add to your Print Format:
 {# Gets the proper symbol from Currency doctype and formats number separately #}
 {% macro format_currency(amount, currency=none) %}
 {% set curr = currency or doc.currency %}
-{% set symbol = frappe.db.get_value('Currency', curr, 'symbol') or curr %}
+{% if curr == 'SAR' %}
+<span class="currency-value" dir="ltr"><span dir="rtl">ر.س</span>&nbsp;{{ frappe.utils.fmt_money(amount or 0, precision=doc.precision('grand_total')) }}</span>
+{% else %}
 <span class="currency-value">{{ frappe.utils.fmt_money(amount or 0, currency=curr) }}</span>
+{% endif %}
 {% endmacro %}
 
 {# Macro for totals row #}
@@ -61,6 +64,30 @@ Add to your Print Format:
         <strong>{{ label_en }}</strong>
     </th>
 </tr>
+{% endmacro %}
+
+            {% macro invoice_tax_rows(currency=none, conversion=1) %}
+{% for tax in doc.taxes %}
+    {% set tax_label = (tax.description or '') ~ ' ' ~ (tax.account_head or '') %}
+    {% set tax_amount = tax.tax_amount_after_discount_amount if tax.tax_amount_after_discount_amount is not none else tax.tax_amount %}
+    {% if 'VAT' in tax_label.upper() or 'القيمة المضافة' in tax_label %}
+        {% set rate = tax.rate | float %}
+        {% if not rate and tax_amount and doc.net_total %}
+            {% set rate = (100 * tax_amount / doc.net_total) | abs | round(2) %}
+        {% endif %}
+        {% set percentage = '%g' | format(rate) ~ '%' %}
+        {{ totals_row('VAT (' ~ percentage ~ ')', 'ضريبة القيمة المضافة (' ~ percentage ~ ')', tax_amount * conversion, currency) }}
+    {% elif 'RETENTION' in tax_label.upper() %}
+        {{ totals_row('Retention', 'الاحتفاظ', tax_amount * conversion, currency) }}
+    {% endif %}
+{% endfor %}
+{% endmacro %}
+
+{% macro work_retention_row(discount, currency=none) %}
+{% if discount or ctx.linked_retention_percentage is not none %}
+    {% set percentage = ' (' ~ ('%g' | format(ctx.linked_retention_percentage)) ~ '%)' if ctx.linked_retention_percentage is not none else '' %}
+    {{ totals_row('Work Retention' ~ percentage ~ ' (if any)', 'خصم ضمان الأعمال' ~ percentage ~ ' (إن وجد)', discount, currency) }}
+{% endif %}
 {% endmacro %}
 
             {# ==================== MAIN TEMPLATE ==================== #}
@@ -224,14 +251,6 @@ Add to your Print Format:
                         <tr>
                             <td>
                                 <div class="footer-container">
-                                    {# QR Code Section #}
-                                    <div class="footer-qr">
-                                        {% set qr_code = doc.ksa_einv2_qr or doc.ksa_einv_qr %}
-                                        {% if qr_code %}
-                                        <img src="{{ qr_code }}" alt="ZATCA QR Code" class="qr-image">
-                                        {% endif %}
-                                    </div>
-
                                     {# Totals Section #}
                                     <div class="footer-totals">
                                         <table class="totals-table">
@@ -239,21 +258,12 @@ Add to your Print Format:
                                                 {# Primary Currency Totals #}
                                                 {{ totals_row('Total Before Discount', 'المبلغ قبل الخصم', doc.total) }}
 
-                                                {% if doc.discount_amount %}
-                                                {{ totals_row('Total Discount', 'خصم', doc.discount_amount) }}
-                                                {% endif %}
+                                                {{ work_retention_row(doc.discount_amount) }}
 
                                                 {{ totals_row('Total Before Tax', 'المبلغ قبل الضريبة', doc.net_total)
                                                 }}
 
-                                                {% for tax in doc.taxes %}
-                                                {% if 'VAT' in (tax.description or '').upper() %}
-                                                {{ totals_row('VAT (' ~ tax.rate ~ '%)', 'مجموع الضريبة',
-                                                tax.tax_amount_after_discount_amount if tax.tax_amount_after_discount_amount is not none else tax.tax_amount) }}
-                                                {% elif 'RETENTION' in (tax.description or '').upper() %}
-                                                {{ totals_row('Retention', 'الاحتفاظ', tax.tax_amount_after_discount_amount if tax.tax_amount_after_discount_amount is not none else tax.tax_amount) }}
-                                                {% endif %}
-                                                {% endfor %}
+                                                {{ invoice_tax_rows() }}
 
                                                 {{ totals_row('Total Amount', 'المجموع الاجمالى', doc.grand_total,
                                                 is_grand=true) }}
@@ -275,12 +285,12 @@ Add to your Print Format:
                                                         {# <strong>SAR Equivalent / المعادل بالريال السعودي</strong> #}
                                                     </td>
                                                 </tr>
-                                                {{ totals_row('Total Before Discount', 'المبلغ قبل الخضم', doc.total *
+                                                {{ totals_row('Total Before Discount', 'المبلغ قبل الخصم', doc.total *
                                                 doc.conversion_rate, 'SAR') }}
+                                                {{ work_retention_row((doc.discount_amount or 0) * doc.conversion_rate, 'SAR') }}
                                                 {{ totals_row('Total Before Tax', 'المبلغ قبل الضريبة', doc.net_total *
                                                 doc.conversion_rate, 'SAR') }}
-                                                {{ totals_row('VAT', 'مجموع الضريبة',
-                                                doc.total_taxes_and_charges * doc.conversion_rate, 'SAR') }}
+                                                {{ invoice_tax_rows('SAR', doc.conversion_rate) }}
                                                 {{ totals_row('Total Amount', 'المجموع الاجمالى', doc.grand_total *
                                                 doc.conversion_rate, 'SAR', is_grand=true) }}
 
@@ -298,6 +308,13 @@ Add to your Print Format:
                                                 {% endif %}
                                             </tbody>
                                         </table>
+                                    </div>
+                                    {# QR Code Section #}
+                                    <div class="footer-qr">
+                                        {% set qr_code = doc.ksa_einv2_qr or doc.ksa_einv_qr %}
+                                        {% if qr_code %}
+                                        <img src="{{ qr_code }}" alt="ZATCA QR Code" class="qr-image">
+                                        {% endif %}
                                     </div>
                                 </div>
                             </td>
@@ -462,7 +479,7 @@ Add to your Print Format:
             {% set email = seller.email_id or ctx.company.email %}
             {% set district = seller.custom_district or seller.district %}
             {% set street = seller.custom_street_name or seller.address_line1 %}
-            <div id="footer-html" class="optima-brand-footer">
+            <div class="optima-brand-footer">
                 <div class="optima-footer-art" aria-hidden="true">
                     <span></span><span></span><span></span>
                 </div>
