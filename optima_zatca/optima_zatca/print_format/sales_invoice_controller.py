@@ -1,8 +1,11 @@
 # optima_zatca/optima_zatca/print_format/sales_invoice_controller.py
 
+from decimal import Decimal, ROUND_HALF_UP
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from num2words.lang_AR import Num2Word_AR
 
 
 PAID_STATUSES = {"Paid", "Partly Paid"}
@@ -236,6 +239,7 @@ class SalesInvoicePrintContextBuilder:
                 "bank_details": self.repository.get_bank_details(company),
                 "vat_rate": get_vat_rate(doc),
                 "display_amounts": display_amounts,
+                "arabic_amount_in_words": get_arabic_amount_in_words(doc),
                 **retention_details,
             }
         )
@@ -328,6 +332,36 @@ def get_zatca_print_context(doc):
     invoice.check_permission("read")
     invoice.check_permission("print")
     return SalesInvoicePrintContextBuilder().build(invoice)
+
+
+
+def get_arabic_amount_in_words(doc):
+    """Spell out the printed grand total independently of the print language."""
+    converter = Num2Word_AR()
+    decimals = 2 if doc.currency == "SAR" else doc.precision("grand_total")
+    unit = Decimal(1).scaleb(-decimals)
+    amount = Decimal(str(doc.grand_total or 0)).quantize(unit, rounding=ROUND_HALF_UP)
+    magnitude = abs(amount)
+
+    if doc.currency == "SAR":
+        words = converter.to_currency(magnitude, currency="SAR").strip()
+        words = words.removeprefix("و ").replace(" و ", " و")
+        words = words.replace("إحدى هللة", "هللة واحدة").replace("اثنتان هللتان", "هللتان")
+        if not magnitude:
+            words = "صفر ريال"
+    else:
+        whole = int(magnitude)
+        currency = _(doc.currency, lang="ar", context="Currency")
+        words = f"{converter.to_cardinal(whole)} {currency}"
+        fraction = int((magnitude - whole).scaleb(decimals))
+        if fraction:
+            words += (
+                f" و{converter.to_cardinal(fraction)} جزء من "
+                f"{converter.to_cardinal(10**decimals)}"
+            )
+
+    prefix = "سالب " if amount < 0 else ""
+    return f"{prefix}{words} فقط"
 
 
 def get_invoice_type(customer_tax_id, is_return):
