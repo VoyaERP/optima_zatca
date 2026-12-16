@@ -16,7 +16,7 @@ add_to_apps_screen = [
         "name": "optima_zatca",
         "logo": "/assets/optima_zatca/images/it-logo.webp",
         "title": "ZATCA",
-        "route": "/desk/workspaces/ZATCA",
+        "route": "/desk/optima-zatca/zatca",
         "has_permission": "optima_zatca.startup.boot.has_app_permission",
     }
 ]
