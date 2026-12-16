@@ -57,6 +57,15 @@ Add to your Print Format:
             {# ==================== MAIN TEMPLATE ==================== #}
 
             <div class="print-format-container">
+{% if letter_head and not no_letterhead %}
+<div class="optima-configured-letterhead">{{ letter_head }}</div>
+{% else %}
+<table class="optima-brand-header"><tr>
+<td class="optima-brand-identity"><div dir="rtl">{{ ctx.company.company_name_in_arabic or '' | e }}</div><strong>{{ ctx.company.company_name | e }}</strong><div>C.R. {{ (ctx.company.custom_commercial_register or ctx.company.registration_number or '') | e }}</div></td>
+<td class="optima-brand-logo">{% if ctx.company.company_logo %}<img src="{{ ctx.company.company_logo | e }}" alt="Company Logo">{% endif %}</td>
+<td class="optima-brand-end">&nbsp;</td>
+</tr></table>
+{% endif %}
                 <table class="main-table">
                     {# ==================== HEADER ==================== #}
                     <thead>
@@ -64,18 +73,7 @@ Add to your Print Format:
                             <td>
                                 <table class="layout-grid-table" style="width: 100%;"> 
                                     <tr>
-                                        <td style="width: 28%; vertical-align: top; padding: 0;">
-                                            <table class="letterhead-table">
-                                                <tr>
-                                                    <td>
-                                                        <!-- We use a placeholder that Python will replace with the absolute path -->
-                                                        {% if ctx.company.company_logo %}<img src="{{ ctx.company.company_logo | e }}" class="company-logo" alt="Company Logo" style="max-width:100%;max-height:90px;">{% endif %}
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                        </td>
-                                        <td style="width: 2%;"></td>
-                                        <td style="width: 70%; vertical-align: top; padding: 0;">
+                                        <td style="width: 100%; vertical-align: top; padding: 0;">
                                             <table class="header_table">
                                                     <thead>
                                                         <tr>
@@ -460,6 +458,11 @@ Add to your Print Format:
                 </table>
             </div>
 
-            {% if footer %}
-            {{ footer }}
-            {% endif %}
+            {% if footer and not no_letterhead %}
+<div class="optima-configured-letterhead">{{ footer }}</div>
+{% else %}
+<table class="optima-brand-footer"><tr><td>
+{{ (ctx.seller_address.phone or '') | e }}{% if ctx.seller_address.email_id %} &nbsp; | &nbsp; {{ ctx.seller_address.email_id | e }}{% endif %}
+<div>{{ (ctx.seller_address.custom_street_name or ctx.seller_address.address_line1 or '') | e }} &nbsp; {{ (ctx.seller_address.city or '') | e }} &nbsp; {{ (ctx.seller_address.pincode or '') | e }}</div>
+</td><td class="optima-brand-footer-accent">&nbsp;</td></tr></table>
+{% endif %}
