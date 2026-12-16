@@ -367,7 +367,7 @@ table, tbody, thead, tfoot, tr, th, td {
 }
 
 /* ============================================================
-   12. AMOUNT IN WORDS & SIGNATURES
+   12. AMOUNT IN WORDS
    ============================================================ */
 .amount-in-words {
     background-color: var(--table-header-bg);
@@ -377,30 +377,6 @@ table, tbody, thead, tfoot, tr, th, td {
     font-size: var(--font-size-base);
     margin: var(--spacing-lg) 0;
     border-radius: var(--border-radius-md);
-}
-
-.signatures {
-    display: flex;
-    justify-content: space-between;
-    padding: var(--spacing-xl) 0;
-    margin-top: var(--spacing-lg);
-}
-
-.signature-block {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--spacing-sm);
-}
-
-.signature-label {
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.signature-line {
-    display: inline-block;
-    width: 150px;
-    border-bottom: 1px solid var(--color-text);
 }
 
 /* ============================================================
