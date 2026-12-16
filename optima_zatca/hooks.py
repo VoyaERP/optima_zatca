@@ -11,15 +11,15 @@ app_license = "mit"
 required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "optima_zatca",
-# 		"logo": "/assets/optima_zatca/logo.png",
-# 		"title": "Optima Zatca",
-# 		"route": "/optima_zatca",
-# 		"has_permission": "optima_zatca.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+    {
+        "name": "optima_zatca",
+        "logo": "/assets/optima_zatca/images/it-logo.webp",
+        "title": "ZATCA",
+        "route": "/desk/workspaces/ZATCA",
+        "has_permission": "optima_zatca.startup.boot.has_app_permission",
+    }
+]
 
 # Includes in <head>
 # ------------------
