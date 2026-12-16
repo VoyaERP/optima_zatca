@@ -20,3 +20,4 @@ optima_zatca.patches.v16.sync_sales_invoice_footer_and_item_layout
 optima_zatca.patches.v16.sync_sales_invoice_qr_and_discount_totals
 optima_zatca.patches.v16.sync_sales_invoice_page_footer
 optima_zatca.patches.v16.sync_sales_invoice_without_signature_lines
+optima_zatca.patches.v16.restore_sales_invoice_preview_footer

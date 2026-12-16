@@ -574,6 +574,11 @@ table, tbody, thead, tfoot, tr, th, td {
     background: transparent;
 }
 
+/* Frappe 16 adds hidden-pdf to the native footer in the iframe preview. */
+.optima-invoice-page > #footer-html.hidden-pdf {
+    display: block !important;
+}
+
 @media screen {
     .optima-invoice-page {
         display: flex;
@@ -581,7 +586,7 @@ table, tbody, thead, tfoot, tr, th, td {
         flex-direction: column;
     }
     .optima-invoice-page > #footer-html {
-        margin-top: auto;
+        margin-top: auto !important;
         padding-top: 8px;
     }
 }
